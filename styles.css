@@ -319,6 +319,30 @@ summary {
 .held { color: var(--good); }
 .lost { color: var(--miss); }
 
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+a:hover { color: var(--ink); }
+
+.next { margin: 22px 0; }
+
+.next .quiet { margin: 4px 0 10px; }
+
+.steps { list-style: none; margin: 0; padding: 0; }
+
+.steps li {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.98rem;
+}
+
+.steps .name { font-family: var(--sans); font-size: 14px; }
+
 .tag {
   font-family: var(--sans);
   font-size: 11px;
@@ -335,8 +359,8 @@ summary {
 }
 
 @media (max-width: 680px) {
-  .facts, .bars li { grid-template-columns: 1fr; }
-  .bars li { gap: 4px; }
+  .facts, .bars li, .steps li { grid-template-columns: 1fr; }
+  .bars li, .steps li { gap: 4px; }
   .bars .pct { text-align: left; }
   .actions { flex-direction: column-reverse; }
   .btn { width: 100%; }

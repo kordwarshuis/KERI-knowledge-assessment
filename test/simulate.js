@@ -13,13 +13,32 @@ bank.questions.forEach(function (q) {
   assert.ok(q.tier >= 1 && q.tier <= engine.TOP_TIER, q.id + ": bad tier");
   assert.strictEqual(q.choices.length, 4, q.id + ": needs four choices");
   assert.ok(q.choices.some(function (c) { return c.id === q.answer; }), q.id + ": answer missing");
+  assert.ok(!q.link || /^\/v\/.+#.+/.test(q.link), q.id + ": link is not a talk in the video library");
 });
 
-/* Each area needs two questions per tier: one to probe and one for a second look. */
+/* Length must not give the answer away: choices stay close in length, and the
+   answer is neither usually the longest choice nor usually the shortest. */
+let longest = 0;
+let shortest = 0;
+bank.questions.forEach(function (q) {
+  const sizes = q.choices.map(function (c) { return c.text.length; });
+  assert.ok(Math.max.apply(null, sizes) / Math.min.apply(null, sizes) <= 1.3, q.id + ": choices differ too much in length");
+  const answer = q.choices.find(function (c) { return c.id === q.answer; }).text.length;
+  const others = q.choices.filter(function (c) { return c.id !== q.answer; }).map(function (c) { return c.text.length; });
+  if (answer > Math.max.apply(null, others)) longest += 1;
+  if (answer < Math.min.apply(null, others)) shortest += 1;
+});
+assert.ok(longest <= bank.questions.length * 0.3, "the answer is the longest choice too often: " + longest);
+assert.ok(shortest <= bank.questions.length * 0.3, "the answer is the shortest choice too often: " + shortest);
+
+/* Each area needs two questions per tier: one to probe and one for a second look.
+   It also names one talk per tier for the result page. */
 bank.areas.forEach(function (a) {
   for (let t = 1; t <= engine.TOP_TIER; t += 1) {
     const n = bank.questions.filter(function (q) { return q.area === a.id && q.tier === t; }).length;
     assert.ok(n >= 2, a.id + " tier " + t + " has " + n + " question(s), needs 2");
+    const talk = a.next && a.next[t];
+    assert.ok(talk && talk.title && talk.by && /^\/v\/.+#.+/.test(talk.link), a.id + " tier " + t + ": next talk missing");
   }
 });
 

@@ -386,6 +386,30 @@
     return step.pick === engine.IDK ? "Not known" : "Missed";
   }
 
+  function talkLink(path, text) {
+    return el("a", { href: bank.site + path, target: "_blank", rel: "noopener", text: text });
+  }
+
+  /* One talk per area: the one for the first tier that did not hold. */
+  function nextView(result) {
+    const items = bank.areas.map(function (a) {
+      const row = result.rows.find(function (r) { return r.id === a.id; });
+      if (row.score >= engine.TOP_TIER) return null;
+      const tier = Math.floor(row.score) + 1;
+      const talk = a.next[tier];
+      return el("li", {}, [
+        el("span", { class: "name", text: a.name + " · toward " + TIER[tier].toLowerCase() }),
+        el("span", {}, [talkLink(talk.link, talk.title), ", " + talk.by]),
+      ]);
+    }).filter(Boolean);
+    if (!items.length) return null;
+    return el("div", { class: "next" }, [
+      el("p", { class: "tag", text: "Where to go next" }),
+      el("p", { class: "quiet", text: "One talk per area from the KERI Foundation video library, chosen for the first tier that did not hold." }),
+      el("ul", { class: "steps" }, items),
+    ]);
+  }
+
   function pathView() {
     const details = el("details", {}, [
       el("summary", { text: "Your path, question by question (" + state.steps.length + ")" }),
@@ -407,7 +431,11 @@
       }
       block.append(el("p", { text: (step.ok ? "Your answer: " : "The answer: ") + right.text }));
       block.append(el("p", { text: q.why }));
-      block.append(el("p", { class: "source", text: q.source }));
+      block.append(el("p", { class: "source" }, [
+        q.source,
+        q.link ? " · " : null,
+        q.link ? talkLink(q.link, "Watch the talk") : null,
+      ]));
       details.append(block);
     });
     return details;
@@ -428,6 +456,9 @@
     card.append(el("p", { class: "quiet", text: openerNote(result) }));
     card.append(bars(result));
     box.append(card);
+
+    const next = nextView(result);
+    if (next) box.append(next);
 
     box.append(pathView());
 
@@ -450,7 +481,7 @@
         },
       }),
     ]));
-    box.append(el("p", { class: "footnote", text: "Sources live in understanding-KERI/txt and in the KERI Conference 2026 subtitle files. The questions paraphrase them. They do not replace the specifications, and a high result is not permission to operate a production agent." }));
+    box.append(el("p", { class: "footnote", text: "The questions paraphrase the KERI, ACDC and CESR specifications, the texts in understanding-KERI/txt, and talks in the KERI Foundation video library. They do not replace the specifications, and a high result is not permission to operate a production agent." }));
     return box;
   }
 
