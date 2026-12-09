@@ -382,8 +382,8 @@
   }
 
   function outcome(step) {
-    if (step.ok) return "Held";
-    return step.pick === engine.IDK ? "Not known" : "Missed";
+    if (step.ok) return "Correct";
+    return step.pick === engine.IDK ? "Not known" : "Incorrect";
   }
 
   function talkLink(path, text) {
@@ -421,15 +421,20 @@
       const block = el("div", { class: "miss" }, [
         el("p", { class: "tag" }, [
           (i + 2) + " · " + areaOf[q.area].name + " · " + TIER[q.tier] + " · ",
-          el("span", { class: step.ok ? "held" : "lost", text: outcome(step) }),
+          el("span", {
+            class: "answer-status " + (step.ok ? "correct" : step.pick === engine.IDK ? "unknown" : "incorrect"),
+            text: outcome(step),
+          }),
         ]),
         el("h3", { text: q.prompt }),
         el("p", { class: "quiet", text: WHY[step.why] || "" }),
       ]);
-      if (!step.ok) {
-        block.append(el("p", { text: "Your answer: " + (theirs ? theirs.text : IDK_TEXT) }));
+      if (step.ok) {
+        block.append(el("p", { class: "answer-line", text: "Your answer (correct): " + theirs.text }));
+      } else {
+        block.append(el("p", { class: "answer-line", text: "Your answer: " + (theirs ? theirs.text : IDK_TEXT) }));
+        block.append(el("p", { class: "answer-line correct-answer", text: "Correct answer: " + right.text }));
       }
-      block.append(el("p", { text: (step.ok ? "Your answer: " : "The answer: ") + right.text }));
       block.append(el("p", { text: q.why }));
       block.append(el("p", { class: "source" }, [
         q.source,

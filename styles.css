@@ -316,8 +316,37 @@ summary {
 
 .miss p { margin: 0 0 6px; font-size: 0.98rem; }
 
-.held { color: var(--good); }
-.lost { color: var(--miss); }
+.answer-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.answer-status.correct {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.answer-status.incorrect {
+  color: var(--miss);
+  background: var(--miss-soft);
+}
+
+.answer-status.unknown {
+  color: var(--ink-soft);
+  background: var(--paper-2);
+}
+
+.answer-line {
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+
+.correct-answer {
+  border-color: var(--good);
+  color: var(--good);
+}
 
 a {
   color: var(--accent);
